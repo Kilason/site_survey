@@ -224,7 +224,7 @@
 
         .result-container {
             text-align: center;
-            padding: 60px 30px;
+            padding: 40px 30px;
             display: none;
         }
 
@@ -261,13 +261,48 @@
             font-size: 16px;
             font-weight: 600;
             cursor: pointer;
-            margin: 20px 0;
+            margin: 10px 0;
             transition: all 0.3s;
+            width: 100%;
         }
 
         .download-btn:hover {
             transform: translateY(-2px);
             box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .download-btn:nth-child(2) {
+            background: #f39c12;
+        }
+
+        .download-btn:nth-child(3) {
+            background: #27ae60;
+        }
+
+        #copyStatus {
+            color: #27ae60;
+            font-weight: 500;
+            margin: 15px 0;
+            display: none;
+            padding: 10px;
+            background: #e8f5e9;
+            border-radius: 5px;
+        }
+
+        #textDisplay {
+            display: none;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-family: monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            max-height: 400px;
+            overflow-y: auto;
+            text-align: left;
+            border: 1px solid #ddd;
         }
 
         .summary {
@@ -280,15 +315,24 @@
             max-height: 300px;
             overflow-y: auto;
             margin-top: 20px;
+            border: 1px solid #ddd;
         }
 
         .summary-item {
             margin-bottom: 8px;
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
         }
 
         .summary-label {
             font-weight: 600;
             color: #333;
+            display: inline-block;
+            min-width: 150px;
         }
 
         @media (max-width: 600px) {
@@ -318,6 +362,10 @@
 
             .btn {
                 width: 100%;
+            }
+
+            .download-btn {
+                padding: 12px 20px;
             }
         }
     </style>
@@ -647,9 +695,28 @@
             <div class="result-title">Опрос завершён!</div>
             <div class="result-text">
                 Спасибо за подробные ответы!<br>
-                Теперь вы можете скачать файл с вашими ответами.
+                Выберите удобный способ сохранения:
             </div>
-            <button class="download-btn" onclick="downloadResults()">📥 Скачать ответы</button>
+            
+            <!-- Способ 1: Скачать файл -->
+            <button class="download-btn" onclick="downloadResults()">
+                📥 Скачать файл (.json)
+            </button>
+            
+            <!-- Способ 2: Скопировать текст -->
+            <button class="download-btn" onclick="copyToClipboard()">
+                📋 Скопировать текст
+            </button>
+            <div id="copyStatus">✅ Текст скопирован! Вставьте в Заметки или Блокнот и сохраните.</div>
+            
+            <!-- Способ 3: Показать текст -->
+            <button class="download-btn" onclick="toggleTextDisplay()">
+                👁️ Показать/Скрыть текст
+            </button>
+            
+            <!-- Текст для копирования/скриншота -->
+            <div id="textDisplay"></div>
+            
             <div class="summary" id="summary"></div>
         </div>
     </div>
@@ -816,6 +883,10 @@
             
             // Заполняем сводку
             fillSummary();
+            
+            // Скрываем статус копирования
+            document.getElementById('copyStatus').style.display = 'none';
+            document.getElementById('textDisplay').style.display = 'none';
         }
 
         // Заполнение сводки
@@ -841,14 +912,13 @@
             `;
         }
 
-        // Надёжная функция скачивания для всех устройств
+        // Надёжная функция скачивания
         function downloadResults() {
-            const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-            const filename = `survey-${timestamp}.json`;
+            const timestamp = new Date().toLocaleDateString('ru-RU').replace(/\./g, '-');
+            const filename = `опрос-${timestamp}.json`;
             const data = surveyData;
             
             try {
-                // Способ 1: Blob + createObjectURL (работает на большинстве устройств)
                 const jsonStr = JSON.stringify(data, null, 2);
                 const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
                 const url = window.URL.createObjectURL(blob);
@@ -865,29 +935,44 @@
                     window.URL.revokeObjectURL(url);
                 }, 0);
                 
-                // Показываем сообщение об успехе
-                alert('✅ Файл успешно скачан!\nНазвание: ' + filename);
+                alert('✅ Файл скачан!\nПроверьте папку "Загрузки"');
                 
             } catch (error) {
-                console.error('Ошибка при скачивании:', error);
+                console.error('Ошибка скачивания:', error);
+                alert('⚠️ Автоматическое скачивание не поддерживается.\nИспользуйте кнопку "Скопировать текст" или "Показать текст"');
+            }
+        }
+
+        // Копирование в буфер обмена
+        function copyToClipboard() {
+            const data = surveyData;
+            const textToCopy = JSON.stringify(data, null, 2);
+            
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                const status = document.getElementById('copyStatus');
+                status.style.display = 'block';
                 
-                // Способ 2 (резервный): для мобильных устройств - открываем в новой вкладке
-                if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-                    const jsonStr = JSON.stringify(data, null, 2);
-                    const blob = new Blob([jsonStr], { type: 'application/json' });
-                    const url = window.URL.createObjectURL(blob);
-                    
-                    // Открываем в новой вкладке
-                    const newWindow = window.open(url, '_blank');
-                    
-                    if (newWindow) {
-                        alert('✅ Файл открыт в новой вкладке!\nСкопируйте содержимое или сделайте скриншот.');
-                    } else {
-                        alert('⚠️ Новая вкладка заблокирована. Разрешите всплывающие окна и попробуйте снова.');
-                    }
-                } else {
-                    alert('❌ Не удалось скачать файл. Попробуйте другой браузер.');
-                }
+                setTimeout(() => {
+                    status.style.display = 'none';
+                }, 5000);
+            }).catch(err => {
+                console.error('Ошибка копирования:', err);
+                alert('❌ Не удалось скопировать. Попробуйте вручную выделить текст ниже.');
+            });
+        }
+
+        // Показать/скрыть текст
+        function toggleTextDisplay() {
+            const textDisplay = document.getElementById('textDisplay');
+            const data = surveyData;
+            const textToShow = JSON.stringify(data, null, 2);
+            
+            if (textDisplay.style.display === 'none' || textDisplay.style.display === '') {
+                textDisplay.textContent = textToShow;
+                textDisplay.style.display = 'block';
+                alert('✅ Текст показан!\nСделайте скриншот или скопируйте вручную.');
+            } else {
+                textDisplay.style.display = 'none';
             }
         }
 
