@@ -1,666 +1,907 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Опросник для сайта</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-      color: #333;
-    }
-    .container {
-      background: white;
-      border-radius: 20px;
-      box-shadow: 0 15px 40px rgba(0,0,0,0.25);
-      width: 100%;
-      max-width: 700px;
-      overflow: hidden;
-    }
-    .header {
-      background: #667eea;
-      color: white;
-      text-align: center;
-      padding: 30px 20px;
-    }
-    .header h1 {
-      font-size: 28px;
-      margin-bottom: 10px;
-      font-weight: 700;
-    }
-    .header p {
-      opacity: 0.9;
-      font-size: 16px;
-    }
-    .progress-container {
-      padding: 20px;
-      background: #f8f9fa;
-      text-align: center;
-    }
-    .progress-bar {
-      height: 8px;
-      background: #e9ecef;
-      border-radius: 4px;
-      overflow: hidden;
-      margin-top: 10px;
-    }
-    .progress {
-      height: 100%;
-      background: #667eea;
-      border-radius:4px;
-      transition: width 0.3s ease;
-    }
-    .question-container {
-      padding: 30px;
-      min-height: 300px;
-    }
-    .question {
-      font-size: 20px;
-      font-weight: 600;
-      margin-bottom: 25px;
-      line-height: 1.4;
-    }
-    .options {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .option {
-      padding: 14px 18px;
-      border: 2px solid #e1e5eb;
-      border-radius: 12px;
-      cursor: pointer;
-      transition: all 0.2s;
-      font-size: 16px;
-    }
-    .option:hover {
-      border-color: #667eea;
-      background: #f8f9ff;
-    }
-    .option.selected {
-      border-color: #667eea;
-      background: #667eea;
-      color: white;
-    }
-    textarea, input[type="text"] {
-      width: 100%;
-      padding: 16px;
-      border: 2px solid #e1e5eb;
-      border-radius: 12px;
-      font-size: 16px;
-      font-family: inherit;
-      resize: vertical;
-      min-height: 100px;
-      transition: border-color 0.2s;
-    }
-    textarea:focus, input[type="text"]:focus {
-      outline: none;
-      border-color: #667eea;
-    }
-    .checkbox-group {
-      display: flex;
-      flex      gap: 12px;
-      margin-top: 10px;
-    }
-    .checkbox-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-    }
-    .checkbox-item input {
-      width: auto;
-      height: 18px;
-    }
-    .buttons {
-      display: flex;
-      justify-content: space-between;
-      padding: 20px 30px;
-      border-top: 1px solid #eee;
-    }
-    .btn {
-      padding: 14px 28px;
-      border: none;
-      border-radius: 12px;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .btn-prev {
-      background: #e9ecef;
-      color: #495057;
-    }
-    .btn-next {
-      background: #667eea;
-      color: white;
-    }
-    .btn-submit {
-      background: #28a745;
-      color: white;
-      padding: 16px 32px;
-    }
-    .btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-    .btn:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-    }
-    .results {
-      padding: 40px;
-      text-align: center;
-      display: none;
-    }
-    .results h2 {
-      font-size: 28px;
-      margin-bottom: 20px;
-      color: #28a745;
-    }
-    .results p {
-      font-size: 18px;
-      margin-bottom: 30px;
-      color: #666;
-      line-height: 1.6;
-    }
-    .download-btn {
-      background: #667eea;
-      color: white;
-      border: none;
-      padding: 16px 32px;
-      font-size: 18px;
-      font-weight: 600;
-      border-radius: 12px;
-      cursor: pointer;
-      margin-top: 20px;
-      transition: all 0.2s;
-    }
-    .download-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 15px rgba(102, 126, 234, 0.4);
-    }
-    .tg-btn {
-      background: #0088cc;
-      color: white;
-      border: none;
-      padding: 12px 24px;
-      border-radius: 8px;
-      font-size: 16px;
-      cursor: pointer;
-      margin-top: 10px;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .tg-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 10px rgba(0, 136, 204, 0.3);
-    }
-    @media (max-width: 600px) {
-      .header {
-        padding: 25px 15px;
-      }
-      .header h1 {
-        font-size: 24px;
-      }
-      .question-container, .buttons, .results {
-        padding: 20px;
-      }
-      .btn {
-        padding: 12px 24px;
-        font-size: 15px;
-      }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Опросник для сайта</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .progress-container {
+            background: #f0f0f0;
+            height: 6px;
+            width: 100%;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .question-container {
+            padding: 40px 30px;
+            min-height: 300px;
+            display: none;
+        }
+
+        .question-container.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .question-text {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+            line-height: 1.4;
+        }
+
+        .question-hint {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        textarea, input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            min-height: 100px;
+            max-height: 300px;
+        }
+
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .checkbox-item:hover {
+            background: #e9ecef;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .radio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .radio-item:hover {
+            background: #e9ecef;
+        }
+
+        .radio-item input[type="radio"] {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+        }
+
+        .btn-prev {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .btn-prev:hover {
+            background: #dee2e6;
+        }
+
+        .btn-next, .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-next:hover, .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .result-container {
+            text-align: center;
+            padding: 60px 30px;
+            display: none;
+        }
+
+        .result-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .result-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .result-text {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 20px 0;
+            transition: all 0.3s;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .summary {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: left;
+            font-size: 14px;
+            color: #555;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+
+        .summary-item {
+            margin-bottom: 8px;
+        }
+
+        .summary-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        @media (max-width: 600px) {
+            .header {
+                padding: 30px 20px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .question-container, .result-container {
+                padding: 30px 20px;
+            }
+
+            .question-text {
+                font-size: 18px;
+            }
+
+            .checkbox-grid, .radio-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <h1>📋 Опросник для сайта</h1>
-      <p>Всего 15 простых вопросов — займёт 5 минут</p>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Опросник для вашего сайта</h1>
+            <p>Ответьте на 16 простых вопросов — это займёт 5-10 минут</p>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <!-- Вопрос 1 -->
+        <div class="question-container active" id="q1">
+            <div class="question-number">Вопрос 1 из 16</div>
+            <div class="question-text">Как называется ваш бизнес / проект?</div>
+            <div class="question-hint">Например: «Кофейня на углу», «Ремонт техники Иванов»</div>
+            <div class="input-group">
+                <input type="text" id="project_name" placeholder="Введите название...">
+            </div>
+            <div class="button-group">
+                <button class="btn btn-next" onclick="nextQuestion()">Далее ➡️</button>
+            </div>
+        </div>
+
+        <!-- Вопрос 2 -->
+        <div class="question-container" id="q2">
+            <div class="question-number">Вопрос 2 из 16</div>
+            <div class="question-text">Чем вы занимаетесь?</div>
+            <div class="question-hint">Опишите в 2-3 предложения: что делаете, для кого, чем отличаетесь</div>
+            <div class="input-group">
+                <textarea id="project_description" placeholder="Опишите вашу деятельность..."></textarea>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-prev" onclick="prevQuestion()">⬅️ Назад</button>
+                <button class="btn btn-next" onclick="nextQuestion()">Далее ➡️</button>
+            </div>
+        </div>
+
+        <!-- Вопрос 3 -->
+        <div class="question-container" id="q3">
+            <div class="question-number">Вопрос 3 из 16</div>
+            <div class="question-text">Зачем вам нужен сайт? Что он должен делать для вас?</div>
+            <div class="question-hint">Например: принимать заказы, показывать портфолио, рассказывать об услугах</div>
+            <div class="input-group">
+                <textarea id="project_goal" placeholder="Опишите цель сайта..."></textarea>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-prev" onclick="prevQuestion()">⬅️ Назад</button>
+                <button class="btn btn-next" onclick="nextQuestion()">Далее ➡️</button>
+            </div>
+        </div>
+
+        <!-- Вопрос 4 -->
+        <div class="question-container" id="q4">
+            <div class="question-number">Вопрос 4 из 16</div>
+            <div class="question-text">Кто ваши клиенты?</div>
+            <div class="question-hint">Опишите: возраст, профессия, интересы, город</div>
+            <div class="input-group">
+                <textarea id="target_audience" placeholder="Опишите ваших клиентов..."></textarea>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-prev" onclick="prevQuestion()">⬅️ Назад</button>
+                <button class="btn btn-next" onclick="nextQuestion()">Далее ➡️</button>
+            </div>
+        </div>
+
+        <!-- Вопрос 5 -->
+        <div class="question-container" id="q5">
+            <div class="question-number">Вопрос 5 из 16</div>
+            <div class="question-text">Как клиенты находят вас сейчас?</div>
+            <div class="question-hint">Сарафанное радио, соцсети, поиск в интернете, реклама и т.д.</div>
+            <div class="input-group">
+                <textarea id="how_find" placeholder="Опишите, как вас находят..."></textarea>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-prev" onclick="prevQuestion()">⬅️ Назад</button>
+                <button class="btn btn-next" onclick="nextQuestion()">Далее ➡️</button>
+            </div>
+        </div>
+
+        <!-- Вопрос 6 -->
+        <div class="question-container" id="q6">
+            <div class="question-number">Вопрос 6 из 16</div>
+            <div class="question-text">Какие страницы нужны на сайте?</div>
+            <div class="question-hint">Отметьте галочками нужное (можно выбрать несколько)</div>
+            <div class="checkbox-grid">
+                <label class="checkbox-item">
+                    <input type="checkbox" name="pages" value="Главная"> Главная (описание услуг)
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" name="pages" value="О нас"> О нас (кто вы, ваш опыт)
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" name="pages" value="Услуги/Товары"> Услуги / Товары
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" name="pages" value="Цены"> Цены / Прайс-лист
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" name="pages" value="Контакты"> Контакты (телефон, адрес, карта)
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" name="pages" value="Фото/Портфолио"> Фото / Портфолио работ
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" name="pages" value="Отзывы"> Отзывы клиентов
+                </label>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-prev" onclick="prevQuestion()">⬅️ Назад</button>
+                <button class="btn btn-next" onclick="nextQuestion()">Далее ➡️</button>
+            </div>
+        </div>
+
+        <!-- Вопрос 7 -->
+        <div class="question-container" id="q7">
+            <div class="question-number">Вопрос 7 из 16</div>
+            <div class="question-text">Нужно ли, чтобы вы сами могли потом редактировать сайт?</div>
+            <div class="question-hint">Что именно нужно менять?</div>
+            <div class="checkbox-grid">
+                <label class="checkbox-item">
+                    <input type="checkbox" name="can_edit" value="Тексты"> Тексты
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" name="can_edit" value="Фото"> Фото
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" name="can_edit" value="Цены"> Цены
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" name="can_edit" value="Отзывы"> Отзывы
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" name="can_edit" value="Не нужно"> Не нужно
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" name="can_edit" value="Всё вместе"> Всё вместе
+                </label>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-prev" onclick="prevQuestion()">⬅️ Назад</button>
+                <button class="btn btn-next" onclick="nextQuestion()">Далее ➡️</button>
+            </div>
+        </div>
+
+        <!-- Вопрос 8 -->
+        <div class="question-container" id="q8">
+            <div class="question-number">Вопрос 8 из 16</div>
+            <div class="question-text">Есть ли у вас логотип и фирменные цвета?</div>
+            <div class="radio-grid">
+                <label class="radio-item">
+                    <input type="radio" name="has_logo" value="Да, есть всё"> Да, есть всё
+                </label>
+                <label class="radio-item">
+                    <input type="radio" name="has_logo" value="Есть только логотип"> Есть только логотип
+                </label>
+                <label class="radio-item">
+                    <input type="radio" name="has_logo" value="Есть только цвета"> Есть только цвета
+                </label>
+                <label class="radio-item">
+                    <input type="radio" name="has_logo" value="Ничего нет"> Ничего нет
+                </label>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-prev" onclick="prevQuestion()">⬅️ Назад</button>
+                <button class="btn btn-next" onclick="nextQuestion()">Далее ➡️</button>
+            </div>
+        </div>
+
+        <!-- Вопрос 9 -->
+        <div class="question-container" id="q9">
+            <div class="question-number">Вопрос 9 из 16</div>
+            <div class="question-text">Покажите 2-3 сайта, которые вам нравятся (или не нравятся)</div>
+            <div class="question-hint">Напишите ссылки и почему именно они</div>
+            <div class="input-group">
+                <textarea id="example_sites" placeholder="Например:&#10;• site1.ru - нравится дизайн&#10;• site2.com - удобная навигация"></textarea>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-prev" onclick="prevQuestion()">⬅️ Назад</button>
+                <button class="btn btn-next" onclick="nextQuestion()">Далее ➡️</button>
+            </div>
+        </div>
+
+        <!-- Вопрос 10 -->
+        <div class="question-container" id="q10">
+            <div class="question-number">Вопрос 10 из 16</div>
+            <div class="question-text">Какой стиль дизайна вам ближе?</div>
+            <div class="radio-grid">
+                <label class="radio-item">
+                    <input type="radio" name="design_style" value="Строгий и деловой"> Строгий и деловой
+                </label>
+                <label class="radio-item">
+                    <input type="radio" name="design_style" value="Современный и яркий"> Современный и яркий
+                </label>
+                <label class="radio-item">
+                    <input type="radio" name="design_style" value="Уютный и простой"> Уютный и простой
+                </label>
+                <label class="radio-item">
+                    <input type="radio" name="design_style" value="Другое"> Другое (напишу ниже)
+                </label>
+            </div>
+            <div class="input-group" id="design_other_container" style="display: none;">
+                <textarea id="design_other" placeholder="Опишите, какой стиль вам нравится..."></textarea>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-prev" onclick="prevQuestion()">⬅️ Назад</button>
+                <button class="btn btn-next" onclick="nextQuestion()">Далее ➡️</button>
+            </div>
+        </div>
+
+        <!-- Вопрос 11 -->
+        <div class="question-container" id="q11">
+            <div class="question-number">Вопрос 11 из 16</div>
+            <div class="question-text">На каких устройствах чаще всего будут заходить клиенты?</div>
+            <div class="radio-grid">
+                <label class="radio-item">
+                    <input type="radio" name="devices" value="С телефона"> С телефона
+                </label>
+                <label class="radio-item">
+                    <input type="radio" name="devices" value="С компьютера"> С компьютера
+                </label>
+                <label class="radio-item">
+                    <input type="radio" name="devices" value="Одинаково с обоих"> Одинаково с обоих
+                </label>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-prev" onclick="prevQuestion()">⬅️ Назад</button>
+                <button class="btn btn-next" onclick="nextQuestion()">Далее ➡️</button>
+            </div>
+        </div>
+
+        <!-- Вопрос 12 -->
+        <div class="question-container" id="q12">
+            <div class="question-number">Вопрос 12 из 16</div>
+            <div class="question-text">Нужно ли, чтобы сайт находили в Яндексе и Гугле?</div>
+            <div class="radio-grid">
+                <label class="radio-item">
+                    <input type="radio" name="seo_needed" value="Да, обязательно"> Да, обязательно
+                </label>
+                <label class="radio-item">
+                    <input type="radio" name="seo_needed" value="Не важно"> Не важно
+                </label>
+                <label class="radio-item">
+                    <input type="radio" name="seo_needed" value="Не знаю"> Не знаю
+                </label>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-prev" onclick="prevQuestion()">⬅️ Назад</button>
+                <button class="btn btn-next" onclick="nextQuestion()">Далее ➡️</button>
+            </div>
+        </div>
+
+        <!-- Вопрос 13 -->
+        <div class="question-container" id="q13">
+            <div class="question-number">Вопрос 13 из 16</div>
+            <div class="question-text">Хотите привязать сайт к соцсетям или мессенджерам?</div>
+            <div class="question-hint">ВКонтакте, Telegram, WhatsApp, Instagram и т.д.</div>
+            <div class="input-group">
+                <textarea id="social_media" placeholder="Например: ВКонтакте, Telegram, WhatsApp..."></textarea>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-prev" onclick="prevQuestion()">⬅️ Назад</button>
+                <button class="btn btn-next" onclick="nextQuestion()">Далее ➡️</button>
+            </div>
+        </div>
+
+        <!-- Вопрос 14 -->
+        <div class="question-container" id="q14">
+            <div class="question-number">Вопрос 14 из 16</div>
+            <div class="question-text">Есть ли сроки? Когда хотели бы запустить сайт?</div>
+            <div class="question-hint">Например: «через 2 недели», «до Нового года», «нет срока»</div>
+            <div class="input-group">
+                <input type="text" id="deadline" placeholder="Введите сроки...">
+            </div>
+            <div class="button-group">
+                <button class="btn btn-prev" onclick="prevQuestion()">⬅️ Назад</button>
+                <button class="btn btn-next" onclick="nextQuestion()">Далее ➡️</button>
+            </div>
+        </div>
+
+        <!-- Вопрос 15 -->
+        <div class="question-container" id="q15">
+            <div class="question-number">Вопрос 15 из 16</div>
+            <div class="question-text">Какой примерный бюджет?</div>
+            <div class="question-hint">Это поможет подобрать оптимальное решение</div>
+            <div class="radio-grid">
+                <label class="radio-item">
+                    <input type="radio" name="budget" value="до 10 000 ₽"> до 10 000 ₽
+                </label>
+                <label class="radio-item">
+                    <input type="radio" name="budget" value="10 000 – 30 000 ₽"> 10 000 – 30 000 ₽
+                </label>
+                <label class="radio-item">
+                    <input type="radio" name="budget" value="30 000 – 50 000 ₽"> 30 000 – 50 000 ₽
+                </label>
+                <label class="radio-item">
+                    <input type="radio" name="budget" value="обсуждаемо"> обсуждаемо
+                </label>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-prev" onclick="prevQuestion()">⬅️ Назад</button>
+                <button class="btn btn-next" onclick="nextQuestion()">Далее ➡️</button>
+            </div>
+        </div>
+
+        <!-- Вопрос 16 -->
+        <div class="question-container" id="q16">
+            <div class="question-number">Вопрос 16 из 16</div>
+            <div class="question-text">Есть ли дополнительные пожелания?</div>
+            <div class="question-hint">Особые функции, интеграции, что-то ещё</div>
+            <div class="input-group">
+                <textarea id="additional" placeholder="Опишите дополнительные пожелания..."></textarea>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-prev" onclick="prevQuestion()">⬅️ Назад</button>
+                <button class="btn btn-submit" onclick="submitSurvey()">Завершить ✅</button>
+            </div>
+        </div>
+
+        <!-- Результат -->
+        <div class="result-container" id="result">
+            <div class="result-icon">✅</div>
+            <div class="result-title">Опрос завершён!</div>
+            <div class="result-text">
+                Спасибо за подробные ответы!<br>
+                Теперь вы можете скачать файл с вашими ответами.
+            </div>
+            <button class="download-btn" onclick="downloadResults()">📥 Скачать ответы</button>
+            <div class="summary" id="summary"></div>
+        </div>
     </div>
-    
-    <div class="progress-container">
-      <div>Вопрос <span id="current">1</span> из <span id="total">15</span></div>
-      <div class="progress-bar">
-        <div class="progress" id="progress" style="width: 6.67%"></div>
-      </div>
-    </div>
-    
-    <div class="question-container" id="question-box">
-      <!-- Вопросы будут подставляться сюда -->
-    </div>
-    
-    <div class="buttons">
-      <button class="btn btn-prev" id="prev" disabled>⬅️ Назад</button>
-      <button class="btn btn-next"="next">Далее ➡️</button>
-      <button class="btn btn-submit" id="submit" style="display:none">Отправить ✅</button>
-    </div>
-    
-    <div class="results" id="results">
-      <h2>✅ Опрос завершён!</h2>
-      <p>Все ответы сохранены. Нажмите кнопку ниже, чтобы отправить их:</p>
-      <button class="download-btn" id="download">⬇️ Скачать ответы</button>
-      <button class="tg-btn" id="tg-share" style="display:none; margin-top: 15px;">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 20C7.59 20 4 6.41 4 12C4 7.59 7.59 4 12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20Z" fill="white"/>
-          <path d="M13 11.37L10.3 8.67L9 10.37L13 14.37L18 9.37L16.7 8.07L13 11.37Z" fill="white"/>
-        </svg>
-        Отправить через Telegram
-      </button>
-    </div>
-  </div>
 
-  <script>
-    // Вопросы опросника
-    const questions = [
-      {
-        text: "Как называется ваш бизнес / проект?",
-        type: "text",
-        placeholder: "Например: «Кофейня на углу», «Студия дизайна Иванов»"
-      },
-      {
-        text: "Чем вы занимаетесь?",
-        type: "textarea",
-        placeholder: "Опишите в 2-3 предложения: что делаете, для кого, чем отличаетесь от конкурентов"
-      },
-      {
-        text: "Зачем вам нужен сайт?",
-        type: "textarea",
-        placeholder: "Например: принимать заказы онлайн, показывать портфолио работ, рассказывать об услугах"
-      },
-      {
-        text: "Кто ваши клиенты?",
-        type "textarea",
-        placeholder: "Возраст, профессия, интересы, город проживания"
-      },
-      {
-        text: "Как клиенты находят вас сейчас?",
-        type: "text",
-        placeholder: "Сарафанное радио, соцсети, поиск в интернете, реклама..."
-      },
-      {
-        text: "Какие страницы нужны на сайте?",
-        type: "checkbox",
-        options: [
-          "Главная (описание услуг)",
-          "О нас (кто вы, ваш опыт)",
-          "Услуги / Товары",
-          "Цены / Прайс-лист",
-          "Контакты (телефон, адрес, карта)",
-          "Фото / Портфолио работ",
-          "Отзывы клиентов"
-        ]
-      },
-      {
-        text: "Нужно ли, чтобы вы сами могли потом редактировать сайт?",
-        type: "checkbox",
-        options: [
-          "Менять тексты",
-          "Добавлять/менять фото",
-          "Менять цены",
-          "Добавлять отзывы",
-          "Не нужно редактировать"
-        ]
-      },
-      {
-        text: "Есть ли у вас логотип и фирменные цвета?",
-        type: "radio",
-        options: [
-          "Да, есть всё",
-          "Есть только логотип",
-          "Есть только цвета",
-          "Ничего нет — нужно разработать"
-        ]
-      },
-      {
-        text: "Покажите 2-3 сайта, которые вам нравятся",
-        type: "textarea",
-        placeholder: "Ссылки + кратко почему именно они (дизайн, удобство, функционал)"
-      },
-      {
-        text: "Какой стиль дизайна вам ближе?",
-        type: "radio",
-        options: [
-          "Строгий и деловой",
-          "Современный и яркий",
-          "Уютный и простой",
-          "Минималистичный",
-          "Другое (укажу в следующем вопросе)"
-        ]
-      },
-      {
-        text: "На каких устройствах чаще всего будут заходить клиенты?",
-        type: "radio",
-        options: [
-          "Смартфоны (телефоны)",
-          "Компьютеры и ноутбуки",
-          "Одинаково с обоих"
-        ]
-      },
-      {
-        text: "Нужно ли, чтобы сайт находили в Яндексе и Гугле?",
-        type: "radio",
-        options: [
-          "Да, обязательно — нужна видимость в поиске",
-          "Не важно — клиенты приходят из других источников",
-          "Не знаю — подскажите что делать"
-        ]
-      },
-      {
-        text: "Хотите привязать сайт к соцсетям или мессенджерам?",
-        type: "text",
-        placeholder: "ВКонтакте, Telegram, WhatsApp, Instagram, Одноклассники..."
-      },
-      {
-        text: "Есть ли сроки? Когда хотели бы запустить сайт?",
-        type: "text",
-        placeholder: "Например: «через 2 недели», «до конца месяца», «нет жёстких сроков»"
-      },
-      {
-        text: "Какой примерный бюджет?",
-        type: "radio",
-        options: [
-          "До 10 000 ₽",
-          "10 000 – 30 000 ₽",
-          "30 000 – 50 000 ₽",
-          "Более 50 000 ₽",
-          "Обсуждаемо — готов рассмотреть варианты"
-        ]
-      }
-    ];
+    <script>
+        let currentQuestion = 1;
+        const totalQuestions = 16;
+        let surveyData = {};
 
-    // Состояние опросника
-    let currentQuestion = 0;
-    const answers = {};
-    const questionBox = document.getElementById('question-box');
-    const prevBtn = document.getElementById('prev');
-    const nextBtn = document.getElementById('next');
-    const submitBtn = document.getElementById('submit');
-    const resultsBox = document.getElementById('results');
-    const progressBar = document.getElementById('progress');
-    const currentNum = document.getElementById('current');
-    const totalNum = document.getElementById('total');
-    const tgShareBtn = document.getElementById('tg-share');
-
-    totalNum.textContent = questions.length;
-
-    // Отображение вопроса
-    function showQuestion(index) {
-      const q = questions[index];
-      currentNum.textContent = index + 1;
-      progressBar.style.width = `${((index + 1) / questions.length) * 100}%`;
-      
-      let html = `<div class="question">${q.text}</div>`;
-      
-      switch(q.type) {
-        case 'text':
-          html += `<input type="text" id="answer" placeholder="${q.placeholder}" value="${answers[index] || ''}">`;
-          break;
-        case 'textarea':
-          html += `<textarea id="answer" placeholder="${q.placeholder}">${answers[index] || ''}</textarea>`;
-          break;
-        case 'radio':
-          html += `<div class="options">`;
-          q.options.forEach((opt, i) => {
-            const isChecked = answers[index] === opt;
-            html += `
-              <div class="option ${isChecked ? 'selected' : ''}" data-value="${opt}">
-                ${opt}
-              </div>
-            `;
-          });
-          html += `</div>`;
-          break;
-        case 'checkbox':
-          html += `<div class="checkbox-group">`;
-          q.options.forEach((opt, i) => {
-            const isChecked = answers]?.includes(opt) || false;
-            html += `
-              <label class="checkbox-item">
-                <input type="checkbox" value="${opt}" ${isChecked ? 'checked' : ''}>
-                ${opt}
-              </label>
-            `;
-          });
-          html += `</div>`;
-          break;
-      }
-      
-      questionBox.innerHTML = html;
-      
-      // Обработчики для вариантов ответов
-      if (q.type === 'radio') {
-        document.querySelectorAll('.option').forEach(el => {
-          el.addEventListener('click', () => {
-            document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
-            el.classList.add('selected');
-            answers[index] = el.dataset.value;
-          });
-        });
-      }
-      
-      if (q.type === 'checkbox') {
-        document.querySelectorAll('.checkbox-item input').forEach(el => {
-          el.addEventListener('change', () => {
-            const checked = Array.from(document.querySelectorAll('.checkbox-item input:checked'))
-              .map(cb => cb.value);
-            answers[index] = checked;
-          });
-        });
-      }
-      
-      // Обновление состояния кнопок
-      prevBtn.disabled = index === 0;
-      nextBtn.style.display = index < questions.length - 1 ? 'block' : 'none';
-      submitBtn.style.display = index === questions.length - 1 ? 'block' : 'none';
-      
-      // Фокус на поле ввода
-      setTimeout(() => {
-        const input = document.getElementById('answer');
-        if (input) input.focus();
-      }, 100);
-    }
-
-    // События кнопок
-    prevBtn.addEventListener('click', () => {
-      if (currentQuestion > 0) {
-        saveCurrentAnswer();
-        currentQuestion--;
-        showQuestion(currentQuestion);
-      }
-    });
-
-    nextBtn.addEventListener('click', () => {
-      if (validateAnswer()) {
-        saveCurrentAnswer();
-        currentQuestion++;
-        showQuestion(currentQuestion);
-      }
-    });
-
-    submitBtn.addEventListener('click', () => {
-      if (validateAnswer()) {
-        saveCurrentAnswer();
-        document.querySelector('.progress-container').style.display = 'none';
-        document.querySelector('.question-container').style.display = 'none';
-        document.querySelector('.buttons').style.display = 'none';
-        resultsBox.style.display = 'block';
-        
-        // Показываем кнопку Telegram
-        tgShareBtn.style.display = 'inline-flex';
-      }
-    });
-
-    // Сохранение ответа
-    function saveCurrentAnswer() {
-      const q = questions[currentQuestion];
-      if (q.type === 'text' || q.type === 'textarea') {
-        const input = document.getElementById('answer');
-        if (input) answers[currentQuestion] = input.value.trim();
-      }
-    }
-
-    // Валидация ответа
-    function validateAnswer() {
-      const q = questions[currentQuestion];
-      const index = currentQuestion;
-      
-      if (q.type === 'text' || q.type === 'textarea') {
-        const input = document.getElementById('answer');
-        if (input && !input.value.trim()) {
-          alert('Пожалуйста, заполните поле ответа');
-          return false;
+        // Обновление прогресса
+        function updateProgress() {
+            const progress = ((currentQuestion - 1) / totalQuestions) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
         }
-      } else if (q.type === 'radio' && !answers[index]) {
-        alert('Пожалуйста, выберите один из вариантов');
-        return false;
-      } else if (q.type === 'checkbox' && (!answers[index] || answers[index].length === 0)) {
-        alert('Пожалуйста, выберите хотя бы один вариант');
-        return false;
-      }
-      
-      return true;
-    }
 
-    // Скачивание результатов
-    document.getElementById('download').addEventListener('click', () => {
-      const results = {
-        timestamp: new Date().toISOString(),
-        answers: {}
-      };
-      
-      questions.forEach((q, i) => {
-        results.answers[`Вопрос ${i + 1}`] = {
-          question: q.text,
-          answer: answers[i] || '-'
-        };
-      });
-      
-      const json = JSON.stringify(results, null, 2);
-      const blob = new Blob([json], {type: 'application/json'});
-      const url = URL.createObjectURL(blob);
-      
-      // Проверяем, мобильное ли устройство
-      const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-      
-      if (isMobile) {
-        // Для мобильных: показываем текст и кнопку копирования
-        const modal = document.createElement('div');
-        modal.style.position = 'fixed';
-        modal.style.top = '0';
-        modal.style.left = '0';
-        modal.style.width = '100%';
-        modal.style.height = '100%';
-        modal.style.backgroundColor = 'rgba(0,0,0,0.8)';
-        modal.style.zIndex = '1000';
-        modal.style.display = 'flex';
-        modal.style.flexDirection = 'column';
-        modal.style.alignItems = 'center';
-        modal.style.justifyContent = 'center';
-        modal.style.color = 'white';
-        modal.style.padding = '20px';
-        modal.innerHTML = `
-          <h3 style="margin-bottom: 20px; text-align: center;">📱 Скопируйте ответы</h3>
-          <p style="margin-bottom: 15px; text-align: center;">Нажмите на текст ниже и выберите «Копировать»:</p>
-          <textarea readonly style="width: 100%; height: 300px; padding: 15px; border-radius: 10px; font-family: monospace; background: #333; color: #fff; margin-bottom: 20px; font-size: 14px;">${json}</textarea>
-          <button id="copy-btn" style="background: #667eea; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 16px; cursor: pointer; margin-bottom: 10px;">📋 Скопировать в буфер>
- id="tg-btn" style="background: #0088cc; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 16px; cursor: pointer; margin-bottom: 10px;">💬 Отправить через Telegram</button>
-          <button id="close-btn" style="background: #6c757d; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 16px; cursor: pointer;">Закрыть</button>
-        `;
-        document.body.appendChild(modal);
-        
-        // Кнопка копирования
-        document.getElementById('copy-btn').addEventListener('click', () => {
-          const textarea = modal.querySelector('textarea');
-          textarea.select();
-          document.execCommand('copy');
-          alert('✅ Ответы скопированы!\nТеперь отправьте их разработчику через мессенджер.');
-        });
-        
-        // Кнопка отправки в Telegram
-        document.getElementById('tg-btn').addEventListener('click', () => {
-          const encodedText = encodeURIComponent(json);
-          window.open(`https://t.me/share/url?url=${encodedText}&text=Ответы%20на%20опросник%20для%20сайта`, '_blank');
-        });
-        
-        // Кнопка закрытия
-        document.getElementById('close-btn').addEventListener('click', () => {
-          document.body.removeChild(modal);
-        });
-      } else {
-        // Для десктопа: скачивание файла
-        const = document.createElement('a');
-        a.href = url;
-        a.download = `опрос_сайт_${new Date().toISOString().slice(0,10)}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        
-        alert('✅ Файл с ответами скачан!\nОтправьте его разку для дальнейшей работы.');
-      }
-    });
+        // Следующий вопрос
+        function nextQuestion() {
+            if (!validateCurrentQuestion()) return;
+            
+            saveCurrentQuestion();
+            
+            document.getElementById('q' + currentQuestion).classList.remove('active');
+            currentQuestion++;
+            document.getElementById('q' + currentQuestion).classList.add('active');
+            
+            updateProgress();
+        }
 
-    // Отправка через Telegram (десктоп)
-    tgShareBtn.addEventListener('click', () => {
-      const results = {
-        timestamp: new Date().toISOString(),
-        answers: {}
-      };
-      
-      questions.forEach((q, i) => {
-        results.answers[`Вопрос ${i + 1}`] = {
-          question: q.text,
-          answer: answers[i] || '-'
-        };
-      });
-      
-      const json = JSON.stringify(results, null, 2);
-      const encodedText = encodeURIComponent(json);
-      window.open(`https://t.me/share/url?url=${encodedText}&text=Ответы%20на%20опросник%20для%20сайта`, '_blank');
-    });
+        // Предыдущий вопрос
+        function prevQuestion() {
+            document.getElementById('q' + currentQuestion).classList.remove('active');
+            currentQuestion--;
+            document.getElementById('q' + currentQuestion).classList.add('active');
+            
+            updateProgress();
+        }
 
-    // Инициализация
-    showQuestion(0);
-    
-    // Автосохранение при закрытии вкладки
-    window.addEventListener('beforeunload', () => {
-      if (Object.keys(answers).length > 0) {
-        localStorage.setItem('survey_backup', JSON.stringify({
-          current: currentQuestion,
-          answers: answers,
-          timestamp: new Date().toISOString()
-        }));
-      }
-    });
-    
-    // Восстановление после перезагрузки
-    const backup = localStorage.getItem('survey_backup');
-    if (backup) {
-      const data = JSON.parse(backup);
-      if (confirm(`Найдена не завершённая сессия от ${data.timestamp.slice(0, 16).replace('T', ' ')}.\nВозобновить опрос?`)) {
-        currentQuestion = data.current;
-        Object.assign(answers, data.answers);
-        showQuestion(currentQuestion);
-      }
-      localStorage.removeItem('survey_backup');
-    }
-  </script>
+        // Валидация текущего вопроса
+        function validateCurrentQuestion() {
+            const q = currentQuestion;
+            
+            if (q === 1 && !document.getElementById('project_name').value.trim()) {
+                alert('Пожалуйста, введите название проекта');
+                return false;
+            }
+            
+            if (q === 8) {
+                const selected = document.querySelector('input[name="has_logo"]:checked');
+                if (!selected) {
+                    alert('Пожалуйста, выберите вариант ответа');
+                    return false;
+                }
+            }
+            
+            if (q === 10) {
+                const selected = document.querySelector('input[name="design_style"]:checked');
+                if (!selected) {
+                    alert('Пожалуйста, выберите вариант ответа');
+                    return false;
+                }
+            }
+            
+            if (q === 11) {
+                const selected = document.querySelector('input[name="devices"]:checked');
+                if (!selected) {
+                    alert('Пожалуйста, выберите вариант ответа');
+                    return false;
+                }
+            }
+            
+            if (q === 12) {
+                const selected = document.querySelector('input[name="seo_needed"]:checked');
+                if (!selected) {
+                    alert('Пожалуйста, выберите вариант ответа');
+                    return false;
+                }
+            }
+            
+            if (q === 15) {
+                const selected = document.querySelector('input[name="budget"]:checked');
+                if (!selected) {
+                    alert('Пожалуйста, выберите вариант ответа');
+                    return false;
+                }
+            }
+            
+            return true;
+        }
+
+        // Сохранение текущего вопроса
+        function saveCurrentQuestion() {
+            const q = currentQuestion;
+            
+            switch(q) {
+                case 1:
+                    surveyData.project_name = document.getElementById('project_name').value.trim();
+                    break;
+                case 2:
+                    surveyData.project_description = document.getElementById('project_description').value.trim();
+                    break;
+                case 3:
+                    surveyData.project_goal = document.getElementById('project_goal').value.trim();
+                    break;
+                case 4:
+                    surveyData.target_audience = document.getElementById('target_audience').value.trim();
+                    break;
+                case 5:
+                    surveyData.how_find = document.getElementById('how_find').value.trim();
+                    break;
+                case 6:
+                    surveyData.pages_needed = getCheckedValues('pages');
+                    break;
+                case 7:
+                    surveyData.can_edit = getCheckedValues('can_edit');
+                    break;
+                case 8:
+                    surveyData.has_logo = document.querySelector('input[name="has_logo"]:checked').value;
+                    break;
+                case 9:
+                    surveyData.example_sites = document.getElementById('example_sites').value.trim();
+                    break;
+                case 10:
+                    surveyData.design_style = document.querySelector('input[name="design_style"]:checked').value;
+                    if (surveyData.design_style === 'Другое') {
+                        surveyData.design_style = document.getElementById('design_other').value.trim();
+                    }
+                    break;
+                case 11:
+                    surveyData.devices = document.querySelector('input[name="devices"]:checked').value;
+                    break;
+                case 12:
+                    surveyData.seo_needed = document.querySelector('input[name="seo_needed"]:checked').value;
+                    break;
+                case 13:
+                    surveyData.social_media = document.getElementById('social_media').value.trim();
+                    break;
+                case 14:
+                    surveyData.deadline = document.getElementById('deadline').value.trim();
+                    break;
+                case 15:
+                    surveyData.budget = document.querySelector('input[name="budget"]:checked').value;
+                    break;
+                case 16:
+                    surveyData.additional = document.getElementById('additional').value.trim() || 'Нет';
+                    break;
+            }
+        }
+
+        // Получение выбранных чекбоксов
+        function getCheckedValues(name) {
+            const checkboxes = document.querySelectorAll(`input[name="${name}"]:checked`);
+            return Array.from(checkboxes).map(cb => cb.value);
+        }
+
+        // Отправка опроса
+        function submitSurvey() {
+            if (!validateCurrentQuestion()) return;
+            
+            saveCurrentQuestion();
+            
+            // Показываем результат
+            document.getElementById('q' + currentQuestion).classList.remove('active');
+            document.getElementById('result').classList.add('active');
+            
+            // Заполняем сводку
+            fillSummary();
+        }
+
+        // Заполнение сводки
+        function fillSummary() {
+            const summary = document.getElementById('summary');
+            summary.innerHTML = `
+                <div class="summary-item"><span class="summary-label">1. Бизнес:</span> ${surveyData.project_name || '-'}</div>
+                <div class="summary-item"><span class="summary-label">2. Чем занимаетесь:</span> ${surveyData.project_description || '-'}</div>
+                <div class="summary-item"><span class="summary-label">3. Цель сайта:</span> ${surveyData.project_goal || '-'}</div>
+                <div class="summary-item"><span class="summary-label">4. Клиенты:</span> ${surveyData.target_audience || '-'}</div>
+                <div class="summary-item"><span class="summary-label">5. Находят через:</span> ${surveyData.how_find || '-'}</div>
+                <div class="summary-item"><span class="summary-label">6. Нужные страницы:</span> ${surveyData.pages_needed.length ? surveyData.pages_needed.join(', ') : '-'}</div>
+                <div class="summary-item"><span class="summary-label">7. Редактирование:</span> ${surveyData.can_edit.length ? surveyData.can_edit.join(', ') : '-'}</div>
+                <div class="summary-item"><span class="summary-label">8. Логотип:</span> ${surveyData.has_logo || '-'}</div>
+                <div class="summary-item"><span class="summary-label">9. Примеры сайтов:</span> ${surveyData.example_sites || '-'}</div>
+                <div class="summary-item"><span class="summary-label">10. Стиль:</span> ${surveyData.design_style || '-'}</div>
+                <div class="summary-item"><span class="summary-label">11. Устройства:</span> ${surveyData.devices || '-'}</div>
+                <div class="summary-item"><span class="summary-label">12. SEO:</span> ${surveyData.seo_needed || '-'}</div>
+                <div class="summary-item"><span class="summary-label">13. Соцсети:</span> ${surveyData.social_media || '-'}</div>
+                <div class="summary-item"><span class="summary-label">14. Сроки:</span> ${surveyData.deadline || '-'}</div>
+                <div class="summary-item"><span class="summary-label">15. Бюджет:</span> ${surveyData.budget || '-'}</div>
+                <div class="summary-item"><span class="summary-label">16. Дополнительно:</span> ${surveyData.additional || '-'}</div>
+            `;
+        }
+
+        // Надёжная функция скачивания для всех устройств
+        function downloadResults() {
+            const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+            const filename = `survey-${timestamp}.json`;
+            const data = surveyData;
+            
+            try {
+                // Способ 1: Blob + createObjectURL (работает на большинстве устройств)
+                const jsonStr = JSON.stringify(data, null, 2);
+                const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+                const url = window.URL.createObjectURL(blob);
+                
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = filename;
+                
+                document.body.appendChild(link);
+                link.click();
+                
+                setTimeout(() => {
+                    document.body.removeChild(link);
+                    window.URL.revokeObjectURL(url);
+                }, 0);
+                
+                // Показываем сообщение об успехе
+                alert('✅ Файл успешно скачан!\nНазвание: ' + filename);
+                
+            } catch (error) {
+                console.error('Ошибка при скачивании:', error);
+                
+                // Способ 2 (резервный): для мобильных устройств - открываем в новой вкладке
+                if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+                    const jsonStr = JSON.stringify(data, null, 2);
+                    const blob = new Blob([jsonStr], { type: 'application/json' });
+                    const url = window.URL.createObjectURL(blob);
+                    
+                    // Открываем в новой вкладке
+                    const newWindow = window.open(url, '_blank');
+                    
+                    if (newWindow) {
+                        alert('✅ Файл открыт в новой вкладке!\nСкопируйте содержимое или сделайте скриншот.');
+                    } else {
+                        alert('⚠️ Новая вкладка заблокирована. Разрешите всплывающие окна и попробуйте снова.');
+                    }
+                } else {
+                    alert('❌ Не удалось скачать файл. Попробуйте другой браузер.');
+                }
+            }
+        }
+
+        // Обработчик для "Другое" в вопросе о стиле
+        document.querySelectorAll('input[name="design_style"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const otherContainer = document.getElementById('design_other_container');
+                if (this.value === 'Другое') {
+                    otherContainer.style.display = 'block';
+                } else {
+                    otherContainer.style.display = 'none';
+                }
+            });
+        });
+    </script>
 </body>
 </html>
