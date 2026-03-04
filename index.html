@@ -58,7 +58,7 @@
     .progress {
       height: 100%;
       background: #667eea;
-      border-radius: 4px;
+      border-radius:4px;
       transition: width 0.3s ease;
     }
     .question-container {
@@ -110,8 +110,7 @@
     }
     .checkbox-group {
       display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
+      flex      gap: 12px;
       margin-top: 10px;
     }
     .checkbox-item {
@@ -195,6 +194,23 @@
       transform: translateY(-2px);
       box-shadow: 0 6px 15px rgba(102, 126, 234, 0.4);
     }
+    .tg-btn {
+      background: #0088cc;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tg-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0, 136, 204, 0.3);
+    }
     @media (max-width: 600px) {
       .header {
         padding: 25px 15px;
@@ -232,14 +248,21 @@
     
     <div class="buttons">
       <button class="btn btn-prev" id="prev" disabled>⬅️ Назад</button>
-      <button class="btn btn-next" id="next">Далее ➡️</button>
+      <button class="btn btn-next"="next">Далее ➡️</button>
       <button class="btn btn-submit" id="submit" style="display:none">Отправить ✅</button>
     </div>
     
     <div class="results" id="results">
       <h2>✅ Опрос завершён!</h2>
-      <p>Все ответы сохранены. Нажмите кнопку ниже, чтобы скачать результаты в формате JSON:</p>
+      <p>Все ответы сохранены. Нажмите кнопку ниже, чтобы отправить их:</p>
       <button class="download-btn" id="download">⬇️ Скачать ответы</button>
+      <button class="tg-btn" id="tg-share" style="display:none; margin-top: 15px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 20C7.59 20 4 6.41 4 12C4 7.59 7.59 4 12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20Z" fill="white"/>
+          <path d="M13 11.37L10.3 8.67L9 10.37L13 14.37L18 9.37L16.7 8.07L13 11.37Z" fill="white"/>
+        </svg>
+        Отправить через Telegram
+      </button>
     </div>
   </div>
 
@@ -263,7 +286,7 @@
       },
       {
         text: "Кто ваши клиенты?",
-        type: "textarea",
+        type "textarea",
         placeholder: "Возраст, профессия, интересы, город проживания"
       },
       {
@@ -373,6 +396,7 @@
     const progressBar = document.getElementById('progress');
     const currentNum = document.getElementById('current');
     const totalNum = document.getElementById('total');
+    const tgShareBtn = document.getElementById('tg-share');
 
     totalNum.textContent = questions.length;
 
@@ -406,7 +430,7 @@
         case 'checkbox':
           html += `<div class="checkbox-group">`;
           q.options.forEach((opt, i) => {
-            const isChecked = answers[index]?.includes(opt) || false;
+            const isChecked = answers]?.includes(opt) || false;
             html += `
               <label class="checkbox-item">
                 <input type="checkbox" value="${opt}" ${isChecked ? 'checked' : ''}>
@@ -477,6 +501,9 @@
         document.querySelector('.question-container').style.display = 'none';
         document.querySelector('.buttons').style.display = 'none';
         resultsBox.style.display = 'block';
+        
+        // Показываем кнопку Telegram
+        tgShareBtn.style.display = 'inline-flex';
       }
     });
 
@@ -525,17 +552,88 @@
         };
       });
       
-      const blob = new Blob([JSON.stringify(results, null, 2)], {type: 'application/json'});
+      const json = JSON.stringify(results, null, 2);
+      const blob = new Blob([json], {type: 'application/json'});
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `опрос_сайт_${new Date().toISOString().slice(0,10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
       
-      alert('✅ Файл с ответами скачан!\nОтправьте его разработчику для дальнейшей работы.');
+      // Проверяем, мобильное ли устройство
+      const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+      
+      if (isMobile) {
+        // Для мобильных: показываем текст и кнопку копирования
+        const modal = document.createElement('div');
+        modal.style.position = 'fixed';
+        modal.style.top = '0';
+        modal.style.left = '0';
+        modal.style.width = '100%';
+        modal.style.height = '100%';
+        modal.style.backgroundColor = 'rgba(0,0,0,0.8)';
+        modal.style.zIndex = '1000';
+        modal.style.display = 'flex';
+        modal.style.flexDirection = 'column';
+        modal.style.alignItems = 'center';
+        modal.style.justifyContent = 'center';
+        modal.style.color = 'white';
+        modal.style.padding = '20px';
+        modal.innerHTML = `
+          <h3 style="margin-bottom: 20px; text-align: center;">📱 Скопируйте ответы</h3>
+          <p style="margin-bottom: 15px; text-align: center;">Нажмите на текст ниже и выберите «Копировать»:</p>
+          <textarea readonly style="width: 100%; height: 300px; padding: 15px; border-radius: 10px; font-family: monospace; background: #333; color: #fff; margin-bottom: 20px; font-size: 14px;">${json}</textarea>
+          <button id="copy-btn" style="background: #667eea; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 16px; cursor: pointer; margin-bottom: 10px;">📋 Скопировать в буфер>
+ id="tg-btn" style="background: #0088cc; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 16px; cursor: pointer; margin-bottom: 10px;">💬 Отправить через Telegram</button>
+          <button id="close-btn" style="background: #6c757d; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 16px; cursor: pointer;">Закрыть</button>
+        `;
+        document.body.appendChild(modal);
+        
+        // Кнопка копирования
+        document.getElementById('copy-btn').addEventListener('click', () => {
+          const textarea = modal.querySelector('textarea');
+          textarea.select();
+          document.execCommand('copy');
+          alert('✅ Ответы скопированы!\nТеперь отправьте их разработчику через мессенджер.');
+        });
+        
+        // Кнопка отправки в Telegram
+        document.getElementById('tg-btn').addEventListener('click', () => {
+          const encodedText = encodeURIComponent(json);
+          window.open(`https://t.me/share/url?url=${encodedText}&text=Ответы%20на%20опросник%20для%20сайта`, '_blank');
+        });
+        
+        // Кнопка закрытия
+        document.getElementById('close-btn').addEventListener('click', () => {
+          document.body.removeChild(modal);
+        });
+      } else {
+        // Для десктопа: скачивание файла
+        const = document.createElement('a');
+        a.href = url;
+        a.download = `опрос_сайт_${new Date().toISOString().slice(0,10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        
+        alert('✅ Файл с ответами скачан!\nОтправьте его разку для дальнейшей работы.');
+      }
+    });
+
+    // Отправка через Telegram (десктоп)
+    tgShareBtn.addEventListener('click', () => {
+      const results = {
+        timestamp: new Date().toISOString(),
+        answers: {}
+      };
+      
+      questions.forEach((q, i) => {
+        results.answers[`Вопрос ${i + 1}`] = {
+          question: q.text,
+          answer: answers[i] || '-'
+        };
+      });
+      
+      const json = JSON.stringify(results, null, 2);
+      const encodedText = encodeURIComponent(json);
+      window.open(`https://t.me/share/url?url=${encodedText}&text=Ответы%20на%20опросник%20для%20сайта`, '_blank');
     });
 
     // Инициализация
